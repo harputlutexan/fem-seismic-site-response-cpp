@@ -1,0 +1,10 @@
+/build/
+/output/
+*.o
+*.obj
+*.exe
+*.out
+.DS_Store
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
