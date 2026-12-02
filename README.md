@@ -1,35 +1,51 @@
 # FEM Seismic Site Response (C++17)
 
-Numerical research / educational implementation of a **1D linear-elastic SH-wave site-response FEM**. Development revision: **0.56**.
+**Rev. 0.56**: educational and research-oriented 1D linear-elastic SH-wave site-response finite-element program. This is a starting point for further soil–structure interaction (SSI) development, not a validated 2D/3D SSI solver.
 
-## Features
+## Implemented
 
-- Layered soil mesh, 2-node SH elements, tridiagonal consistent mass and stiffness assembly.
-- Elastic half-space impedance (compliant base) and layerwise Rayleigh damping.
-- Implicit Newmark time integration with tridiagonal LDLT solver.
-- Ground-motion processing with standard and short STA/LTA, independent acceleration/velocity QC, and SHA-256 file-integrity check for a separately approved processed input.
-- Surface PGA amplification, oscillator response spectra across configurable periods and damping ratios, and browser-viewable SVG plots.
+- Configurable layered soil profile and SH two-node elements.
+- Mesh construction and consistent mass/stiffness matrices using symmetric tridiagonal storage.
+- Elastic half-space impedance (compliant base), layerwise Rayleigh damping.
+- Newmark average-acceleration integration with LDLT tridiagonal solve.
+- Adaptive ground-motion preprocessing, standard and short-window STA/LTA; strict record-specific SHA-256 integrity gate for declared processed inputs.
+- Independent acceleration and integrated-velocity quality checks before FEM acceptance.
+- PGA amplification and oscillator response spectra for configurable period and damping grids, including SVG graph output.
 
 ## Compile
 
-From the repository root, with a C++17 compiler:
+Requires a C++17 compiler. From the repository root:
 
-```bash
+```sh
 g++ -std=c++17 -O2 -Wall -Wextra -pedantic src/*.cpp -o fem_site
 ```
 
 ## Run
 
-```bash
+```sh
 ./fem_site input/input.csv input/HEC000_RSN1787_FEM.csv input/ground_motion_processing.csv
 ```
 
-**The earthquake waveform is not committed to this public repository.** Acquire an authorized copy of PEER NGA-West2 RSN 1787 HEC000 and convert it into a two-column SI CSV with header `time_s,acceleration_m_s2`. The example processing configuration contains a SHA-256 reference for one exact CSV serialization. Even equivalent numeric samples saved differently will produce a different hash. Review source metadata before updating the approved reference. Do not bypass the quality gate to force a record to `ACCEPTED`.
+The **HEC000_RSN1787_FEM.csv waveform is intentionally not bundled** in this public repository. You must obtain an authorized source recording and convert it to the expected exact two-column format:
 
-Outputs are written to `output/` after the record quality gate, including quality reporting, FEM histories, PGA amplification, `response_spectrum.csv`, and `response_spectrum.svg`.
+```csv
+time_s,acceleration_m_s2
+0,0
+0.01,0
+```
 
-## Scope and limitations
+The example above is *only a format illustration*, not measured earthquake data.
 
-This is an **educational, not independently validated** model. Some soil densities, damping ratios, shear-wave velocities, and the `assumed_outcrop` motion interpretation are engineering assumptions, not verified site measurements. A SHA-256 match proves byte equality to a local reference, **not independent authentication of PEER processing or a true rock-outcrop record**. Mesh/time-step convergence, response-spectrum benchmark comparisons, and additional recording validation are pending.
+The `ground_motion_processing.csv` file contains an approved local reference SHA-256 of a particular CSV serialization and provenance declarations for PEER NGA-West2 RSN1787 HEC000. **Changing numeric formatting, encoding, or line endings changes the SHA-256.** Do not adjust the reference to make an arbitrary waveform pass the verification. For other earthquakes, review the origin, units, processing history, and QC parameters separately.
 
-Original MATRiSeb/Worley reports and non-redistributable technical materials are intentionally excluded from this public repository.
+## Model and evidence limits
+
+- Linear-elastic **1D SH-wave propagation only**. Not a complete 2D/3D soil–structure interaction model.
+- Some density, shear-wave velocity, damping, and outcrop-motion choices are engineering assumptions, not measured properties.
+- SHA-256 establishes file equality to a locally approved reference. It **does not independently authenticate a PEER processing chain** or prove a physical rock-outcrop input.
+- The numerical result must still be checked with mesh/time-step convergence and independent benchmarks.
+- **Not suitable for safety-critical engineering design without independent verification.**
+
+## Repository policy
+
+Third-party waveform data, proprietary MATRiSeb/Worley source reports, generated FEM outputs, and internal Word research documents are excluded from this public source repository.
